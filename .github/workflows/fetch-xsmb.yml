@@ -32,9 +32,17 @@ jobs:
           fi
           RESULT="$(tr -d '\r' < data/latest.csv)"
           TEXT="XSMB latest: ${RESULT}"
-          curl -sS --fail -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+          HTTP_BODY="$(mktemp)"
+          HTTP_CODE="$(curl -sS -o "$HTTP_BODY" -w "%{http_code}" -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
-            --data-urlencode "text=${TEXT}"
+            --data-urlencode "text=${TEXT}")"
+          echo "Telegram HTTP $HTTP_CODE"
+          cat "$HTTP_BODY"
+          echo
+          if [ "$HTTP_CODE" != "200" ]; then
+            echo "Telegram send failed. Check bot token, chat id, and that you already pressed Start on the bot."
+            exit 1
+          fi
 
       - name: Commit if changed
         run: |
