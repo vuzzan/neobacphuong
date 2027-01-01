@@ -324,10 +324,65 @@ function bindBacktest() {
   document.getElementById("btn-backtest").addEventListener("click", onRunBacktest);
 }
 
+const HISTORY_CSV = "data/bp-2-digits.csv";
+const LOCAL_LATEST_CSV = "data/latest.csv";
+const GITHUB_LATEST_CSV = "https://raw.githubusercontent.com/vuzzan/neobacphuong/main/data/latest.csv";
+
+function todayVN() {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+}
+
+function parseCsvLine(line) {
+  const parts = String(line).trim().split(",");
+  if (parts.length < 28 || parts[0] === "date") return null;
+  const draw = { date: parts[0] };
+  PRIZE_KEYS.forEach((key, i) => {
+    draw[key] = Number(parts[i + 1]);
+  });
+  return draw;
+}
+
+function parseCsv(text) {
+  return String(text)
+    .split(/\r?\n/)
+    .map(parseCsvLine)
+    .filter(Boolean);
+}
+
+function mergeDraws(base, extra) {
+  const map = new Map();
+  base.concat(extra).forEach((draw) => {
+    map.set(dateKey(draw), draw);
+  });
+  return Array.from(map.values()).sort((a, b) => dateKey(a).localeCompare(dateKey(b)));
+}
+
+async function fetchText(url) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("Không tải được " + url);
+  return res.text();
+}
+
 async function loadData() {
-  const res = await fetch("data/xsmb_result.json");
-  const raw = await res.json();
-  draws = raw.slice().sort((a, b) => dateKey(a).localeCompare(dateKey(b)));
+  const history = parseCsv(await fetchText(HISTORY_CSV));
+  let latestLocal = [];
+  try {
+    latestLocal = parseCsv(await fetchText(LOCAL_LATEST_CSV));
+  } catch (e) {}
+
+  draws = mergeDraws(history, latestLocal);
+
+  const today = todayVN();
+  const hasToday = draws.some((d) => dateKey(d) === today);
+  if (!hasToday) {
+    try {
+      const remote = parseCsv(await fetchText(GITHUB_LATEST_CSV + "?t=" + Date.now()));
+      draws = mergeDraws(draws, remote);
+    } catch (e) {}
+  }
+
+  if (!draws.length) throw new Error("Không có dữ liệu");
+
   const picker = document.getElementById("date-picker");
   picker.min = dateKey(draws[0]);
   picker.max = dateKey(draws[draws.length - 1]);

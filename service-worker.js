@@ -1,4 +1,4 @@
-const CACHE_NAME = "xsmb-v1";
+const CACHE_NAME = "bp-v3";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -6,7 +6,8 @@ const PRECACHE = [
   "./app.js",
   "./manifest.json",
   "./service-worker.js",
-  "./data/xsmb_result.json",
+  "./data/bp-2-digits.csv",
+  "./data/latest.csv",
   "./icon-192.png",
   "./icon-512.png",
   "./robots.txt"
@@ -26,20 +27,29 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+function networkFirst(request, fallbackUrl) {
+  return fetch(request)
+    .then((response) => {
+      const copy = response.clone();
+      caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+      return response;
+    })
+    .catch(() => caches.match(request).then((cached) => cached || caches.match(fallbackUrl)));
+}
+
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
-  const isData = url.pathname.endsWith("/data/xsmb_result.json") || url.pathname.endsWith("data/xsmb_result.json");
+  const isLatest = url.pathname.endsWith("/data/latest.csv") || url.pathname.endsWith("data/latest.csv");
+  const isHistory = url.pathname.endsWith("/data/bp-2-digits.csv") || url.pathname.endsWith("data/bp-2-digits.csv");
+  const isGithubLatest = url.hostname === "raw.githubusercontent.com" && url.pathname.endsWith("/data/latest.csv");
 
-  if (isData) {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          return response;
-        })
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./data/xsmb_result.json")))
-    );
+  if (isLatest || isGithubLatest) {
+    event.respondWith(networkFirst(event.request, "./data/latest.csv"));
+    return;
+  }
+
+  if (isHistory) {
+    event.respondWith(networkFirst(event.request, "./data/bp-2-digits.csv"));
     return;
   }
 

@@ -1,4 +1,4 @@
-name: Fetch XSMB latest
+name: neobacphuong
 
 on:
   workflow_dispatch:
@@ -19,7 +19,7 @@ jobs:
           python-version: "3.12"
 
       - name: Fetch latest result
-        run: python fetch_kqsxmb.py
+        run: python neobacphuong.py
 
       - name: Send result to Telegram
         env:
@@ -31,7 +31,7 @@ jobs:
             exit 1
           fi
           RESULT="$(tr -d '\r' < data/latest.csv)"
-          TEXT="XSMB latest: ${RESULT}"
+          TEXT="BP latest: ${RESULT}"
           HTTP_BODY="$(mktemp)"
           HTTP_CODE="$(curl -sS -o "$HTTP_BODY" -w "%{http_code}" -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
@@ -50,5 +50,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/latest.csv
           git diff --cached --quiet && exit 0
-          git commit -m "Update latest XSMB result"
+          git commit -m "Update latest BP result"
           git push

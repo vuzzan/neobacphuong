@@ -1,6 +1,6 @@
 {
-  "name": "Thống Kê XSMB",
-  "short_name": "XSMB",
+  "name": "Thống Kê BP",
+  "short_name": "BP",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
