@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Thống Kê XSMB">
+  <title>Thống Kê XSMB</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Thống Kê XSMB</h1>
+    <p>Lô + Đề miền Bắc</p>
+  </header>
+
+  <main>
+    <section id="tab-ketqua" class="tab-panel active">
+      <div class="card">
+        <label class="field-label" for="date-picker">Chọn ngày</label>
+        <input id="date-picker" type="date">
+      </div>
+
+      <div class="card result-head">
+        <div>
+          <div class="muted" id="result-date">--</div>
+          <div class="muted">Đề</div>
+        </div>
+        <div class="de-big" id="result-de">--</div>
+      </div>
+
+      <div class="card">
+        <h2>27 số lô</h2>
+        <div id="prize-board" class="prize-board"></div>
+      </div>
+
+      <div class="card">
+        <h2>Bảng 00-99</h2>
+        <p class="muted">Số về được tô màu, kèm số nháy.</p>
+        <div id="board-ketqua" class="num-grid"></div>
+      </div>
+    </section>
+
+    <section id="tab-thongke" class="tab-panel">
+      <div class="card">
+        <div class="field-label">Khoảng thống kê</div>
+        <div class="seg" id="range-seg">
+          <button type="button" data-days="30" class="active">30 ngày</button>
+          <button type="button" data-days="60">60 ngày</button>
+          <button type="button" data-days="100">100 ngày</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Top 10 lô gan lâu nhất</h2>
+        <ol id="top-gan" class="top-gan"></ol>
+      </div>
+
+      <div class="card">
+        <h2>Bảng 00-99</h2>
+        <p class="muted">Mỗi ô: số lần về lô / gan hiện tại (ngày).</p>
+        <div id="board-thongke" class="num-grid stats"></div>
+      </div>
+    </section>
+
+    <section id="tab-backtest" class="tab-panel">
+      <div class="card">
+        <div class="field-label">Kiểu backtest</div>
+        <div class="seg" id="mode-seg">
+          <button type="button" data-mode="lo" class="active">A. Lô gan</button>
+          <button type="button" data-mode="de">B. Đề dàn</button>
+        </div>
+      </div>
+
+      <div class="card" id="form-lo">
+        <label class="field">Gan từ (ngày)
+          <input id="lo-gan" type="number" min="1" step="1" value="10">
+        </label>
+        <label class="field">Điểm / con
+          <input id="lo-diem" type="number" min="1" step="1" value="1">
+        </label>
+        <label class="field">Nuôi khung (ngày)
+          <input id="lo-khung" type="number" min="1" step="1" value="3">
+        </label>
+      </div>
+
+      <div class="card hidden" id="form-de">
+        <label class="field">Dàn đề (cách nhau dấu phẩy)
+          <input id="de-dan" type="text" placeholder="01,12,23,34" inputmode="numeric">
+        </label>
+        <label class="field">Nghìn / số / ngày
+          <input id="de-nghin" type="number" min="1" step="1" value="1">
+        </label>
+      </div>
+
+      <div class="card">
+        <div class="field-label">Phạm vi test</div>
+        <div class="seg" id="scope-seg">
+          <button type="button" data-scope="year" class="active">1 năm</button>
+          <button type="button" data-scope="all">Tất cả dữ liệu</button>
+        </div>
+        <button type="button" id="btn-backtest" class="btn-run">Chạy Backtest</button>
+        <p id="bt-error" class="error hidden"></p>
+      </div>
+
+      <div class="card hidden" id="bt-result">
+        <h2>Kết quả</h2>
+        <div class="kv"><span>Tổng kỳ</span><b id="bt-tongky">0</b></div>
+        <div class="kv"><span>Kỳ trúng</span><b id="bt-kytrung">0</b></div>
+        <div class="kv"><span>Tỉ lệ trúng</span><b id="bt-tyle">0%</b></div>
+        <div class="kv"><span>Tổng tiền đánh</span><b id="bt-danh">0</b></div>
+        <div class="kv"><span>Tổng tiền ăn</span><b id="bt-an">0</b></div>
+        <div class="kv"><span>Lãi / lỗ</span><b id="bt-lailo">0</b></div>
+      </div>
+
+      <div class="card hidden" id="bt-log-card">
+        <h2>Nhật ký 50 ngày gần nhất</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ngày</th>
+                <th>Đánh</th>
+                <th>Trúng</th>
+                <th>Tiền đánh</th>
+                <th>Tiền ăn</th>
+                <th>Lãi/lỗ</th>
+              </tr>
+            </thead>
+            <tbody id="bt-log"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button type="button" data-tab="tab-ketqua" class="active">Kết quả</button>
+    <button type="button" data-tab="tab-thongke">Thống kê</button>
+    <button type="button" data-tab="tab-backtest">Backtest</button>
+  </nav>
+
+  <script src="app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("service-worker.js");
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+:root {
+  --bg: #0b1220;
+  --card: #121a2b;
+  --line: #243049;
+  --text: #e8eefc;
+  --muted: #93a0b8;
+  --accent: #facc15;
+  --hit: #14532d;
+  --hit-text: #bbf7d0;
+  --lose: #7f1d1d;
+  --win: #166534;
+  --tab: #0f172a;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  padding: 16px 16px 8px;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 22px;
+}
+.topbar p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+main { padding: 0 12px 16px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.muted { color: var(--muted); font-size: 13px; }
+.field-label { display: block; margin-bottom: 8px; color: var(--muted); font-size: 13px; }
+.field { display: block; margin-bottom: 10px; font-size: 14px; }
+.field input, #date-picker {
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #0b1220;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.result-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.de-big {
+  font-size: 56px;
+  font-weight: 800;
+  color: var(--accent);
+  letter-spacing: 2px;
+  line-height: 1;
+}
+
+.prize-board { display: grid; gap: 8px; }
+.prize-row {
+  display: grid;
+  grid-template-columns: 42px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.prize-name {
+  color: var(--muted);
+  font-size: 12px;
+  padding-top: 8px;
+}
+.prize-nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.prize-nums span {
+  min-width: 42px;
+  text-align: center;
+  background: #0b1220;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-weight: 700;
+}
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.cell {
+  background: #0b1220;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 42px;
+  padding: 3px 1px;
+  text-align: center;
+}
+.cell .n { display: block; font-size: 11px; font-weight: 700; }
+.cell .s { display: block; font-size: 10px; color: var(--muted); }
+.cell.hit {
+  background: var(--hit);
+  border-color: #22c55e;
+}
+.cell.hit .n, .cell.hit .s { color: var(--hit-text); }
+.num-grid.stats .cell { min-height: 48px; }
+
+.seg {
+  display: flex;
+  gap: 6px;
+}
+.seg button, .tabbar button, .btn-run {
+  border: 1px solid var(--line);
+  background: #0b1220;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 8px;
+  font-size: 14px;
+}
+.seg button { flex: 1; }
+.seg button.active, .tabbar button.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.top-gan {
+  margin: 0;
+  padding-left: 22px;
+}
+.top-gan li {
+  margin: 6px 0;
+}
+
+.btn-run {
+  width: 100%;
+  margin-top: 12px;
+  background: #ca8a04;
+  border-color: #ca8a04;
+  color: #111827;
+  font-weight: 700;
+}
+
+.kv {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.kv:last-child { border-bottom: 0; }
+.lai { color: #4ade80; }
+.lo { color: #f87171; }
+
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+th, td {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 4px;
+  text-align: left;
+  vertical-align: top;
+}
+.error { color: #f87171; margin: 8px 0 0; }
+.hidden { display: none; }
+
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  background: var(--tab);
+  border-top: 1px solid var(--line);
+}
+.tabbar button { width: 100%; }
